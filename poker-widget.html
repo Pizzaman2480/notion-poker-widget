@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Poker Review Widget (Prototype)</title>
+  <style>
+    :root{
+      --bg:#0f1115;
+      --panel:#161a22;
+      --panel2:#1b2030;
+      --border:#2a3142;
+      --text:#e8ecf3;
+      --muted:#aab2c2;
+      --green:#25d07c;
+      --red:#ff4d4d;
+      --blue:#3aa0ff;
+      --yellow:#ffd35a;
+      --shadow: 0 8px 28px rgba(0,0,0,.35);
+      --radius:14px;
+      --radius2:10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      background:transparent;
+      color:var(--text);
+    }
+    .wrap{
+      padding:14px;
+      background: linear-gradient(180deg, rgba(22,26,34,.92), rgba(15,17,21,.92));
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      min-width: 860px;
+    }
+    .topbar{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:12px;
+    }
+    .title{
+      display:flex;
+      gap:10px;
+      align-items:baseline;
+    }
+    .title h1{
+      font-size:14px;
+      margin:0;
+      letter-spacing:.2px;
+    }
+    .title span{
+      font-size:12px;
+      color:var(--muted);
+      font-family:var(--mono);
+    }
+    .btns{display:flex; gap:8px; flex-wrap:wrap}
+    button{
+      background: var(--panel2);
+      border:1px solid var(--border);
+      color:var(--text);
+      padding:8px 10px;
+      border-radius:10px;
+      cursor:pointer;
+      font-size:12px;
+      line-height:1;
+    }
+    button:hover{border-color:#3a4460}
+    button.primary{background:#20304a;border-color:#355179}
+    button.danger{background:#3a1f22;border-color:#6b2b33}
+    button:active{transform: translateY(1px)}
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:10px;
+    }
+    .row{
+      display:grid;
+      grid-template-columns: 330px 1fr;
+      gap:10px;
+      align-items:stretch;
+    }
+    .panel{
+      background: rgba(22,26,34,.85);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      padding:12px;
+    }
+    .panel h2{
+      margin:0 0 10px 0;
+      font-size:12px;
+      color:var(--muted);
+      font-weight:600;
+      letter-spacing:.2px;
+    }
+
+    /* Table-like UI */
+    .table{
+      display:grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap:8px;
+    }
+    .cell{
+      background: rgba(27,32,48,.75);
+      border:1px solid var(--border);
+      border-radius: 12px;
+      padding:10px;
+      min-height:82px;
+      position:relative;
+    }
+    .cell .head{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:8px;
+      gap:8px;
+    }
+    .pos{
+      font-weight:700;
+      font-size:12px;
+      letter-spacing:.3px;
+    }
+    .stack{
+      display:flex;
+      gap:6px;
+      align-items:center;
+      font-family:var(--mono);
+      color:var(--muted);
+      font-size:12px;
+      white-space:nowrap;
+    }
+    .stack input{
+      width:70px;
+      background: transparent;
+      color:var(--text);
+      border:1px solid var(--border);
+      border-radius:8px;
+      padding:4px 6px;
+      font-family:var(--mono);
+      font-size:12px;
+      outline:none;
+    }
+    .stack input:focus{border-color:#3a4460}
+
+    .actions{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      font-size:12px;
+    }
+    .act{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      font-family:var(--mono);
+      color:var(--text);
+    }
+    .act .name{opacity:.95}
+    .act .pct{
+      color:var(--muted);
+      display:flex;
+      gap:6px;
+      align-items:center;
+    }
+    .act input{
+      width:56px;
+      background: transparent;
+      color:var(--text);
+      border:1px solid var(--border);
+      border-radius:8px;
+      padding:4px 6px;
+      font-family:var(--mono);
+      font-size:12px;
+      outline:none;
+      text-align:right;
+    }
+    .act input:focus{border-color:#3a4460}
+    .hint{
+      margin-top:8px;
+      font-size:11px;
+      color:var(--muted);
+    }
+
+    /* Street */
+    .street{
+      display:grid;
+      grid-template-columns: 120px 1fr;
+      gap:10px;
+      align-items:stretch;
+    }
+    .streetTag{
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      gap:8px;
+    }
+    .tag{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      background: rgba(27,32,48,.75);
+      border:1px solid var(--border);
+      border-radius: 12px;
+      padding:10px;
+      min-height:82px;
+    }
+    .tag .label{
+      font-weight:800;
+      letter-spacing:.3px;
+      font-size:12px;
+    }
+    .pot{
+      font-family:var(--mono);
+      color:var(--muted);
+      font-size:12px;
+      display:flex;
+      gap:6px;
+      align-items:center;
+    }
+    .pot input{
+      width:68px;
+      background: transparent;
+      color:var(--text);
+      border:1px solid var(--border);
+      border-radius:8px;
+      padding:4px 6px;
+      font-family:var(--mono);
+      font-size:12px;
+      outline:none;
+      text-align:right;
+    }
+    .pot input:focus{border-color:#3a4460}
+
+    /* Cards */
+    .cards{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .cardSlot{
+      width:56px;
+      height:78px;
+      border-radius: 12px;
+      border:1px solid var(--border);
+      background: radial-gradient(120px 80px at 20% 10%, rgba(255,255,255,.08), rgba(0,0,0,.12));
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      cursor:pointer;
+      user-select:none;
+      position:relative;
+      overflow:hidden;
+    }
+    .cardSlot:hover{border-color:#3a4460}
+    .cardRank{
+      font-family:var(--mono);
+      font-weight:900;
+      font-size:20px;
+      line-height:1;
+    }
+    .cardSuit{
+      font-size:18px;
+      margin-top:6px;
+      line-height:1;
+      opacity:.95;
+    }
+    .cardSlot.empty .cardRank,
+    .cardSlot.empty .cardSuit{
+      opacity:.3;
+    }
+    .suit-s{color:#d7dde8}
+    .suit-c{color:#d7dde8}
+    .suit-h{color:#ff5b7d}
+    .suit-d{color:#4dc3ff}
+
+    /* Output */
+    textarea{
+      width:100%;
+      min-height:140px;
+      resize:vertical;
+      background: rgba(27,32,48,.75);
+      border:1px solid var(--border);
+      border-radius: 12px;
+      color:var(--text);
+      padding:10px;
+      font-family:var(--mono);
+      font-size:12px;
+      outline:none;
+    }
+    textarea:focus{border-color:#3a4460}
+    .small{
+      font-size:11px;
+      color:var(--muted);
+      margin-top:8px;
+    }
+
+    /* Modal */
+    .modalBack{
+      position:fixed;
+      inset:0;
+      background: rgba(0,0,0,.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:16px;
+      z-index:9999;
+    }
+    .modal{
+      width:min(680px, 100%);
+      background: linear-gradient(180deg, rgba(22,26,34,.98), rgba(15,17,21,.98));
+      border:1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding:14px;
+    }
+    .modalHeader{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin-bottom:10px;
+    }
+    .modalHeader .mTitle{
+      font-weight:800;
+      font-size:13px;
+      letter-spacing:.2px;
+    }
+    .gridPick{
+      display:grid;
+      grid-template-columns: repeat(13, 1fr);
+      gap:6px;
+      margin-bottom:10px;
+    }
+    .pickBtn{
+      padding:8px 0;
+      border-radius: 10px;
+      background: rgba(27,32,48,.75);
+      border:1px solid var(--border);
+      font-family:var(--mono);
+      font-weight:800;
+      font-size:12px;
+      cursor:pointer;
+      text-align:center;
+      user-select:none;
+    }
+    .pickBtn:hover{border-color:#3a4460}
+    .pickBtn.active{outline:2px solid rgba(58,160,255,.45); border-color:#3a4460}
+    .suitsPick{
+      display:flex;
+      gap:8px;
+      margin-bottom:10px;
+      flex-wrap:wrap;
+    }
+    .suitBtn{
+      padding:10px 12px;
+      border-radius:12px;
+      background: rgba(27,32,48,.75);
+      border:1px solid var(--border);
+      cursor:pointer;
+      user-select:none;
+      font-family:var(--mono);
+      font-weight:900;
+      font-size:14px;
+      min-width:54px;
+      text-align:center;
+    }
+    .suitBtn:hover{border-color:#3a4460}
+    .suitBtn.active{outline:2px solid rgba(58,160,255,.45); border-color:#3a4460}
+    .modalFooter{
+      display:flex;
+      gap:8px;
+      justify-content:flex-end;
+      flex-wrap:wrap;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 10px;
+      border:1px solid var(--border);
+      background: rgba(27,32,48,.75);
+      border-radius: 999px;
+      font-size:12px;
+      font-family:var(--mono);
+      color:var(--muted);
+    }
+    .pill b{color:var(--text)}
+    @media (max-width: 980px){
+      .wrap{min-width: 0}
+      .row{grid-template-columns: 1fr}
+      .table{grid-template-columns: repeat(3, 1fr)}
+      .street{grid-template-columns: 1fr}
+      .streetTag{flex-direction:row}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="app">
+    <div class="topbar">
+      <div class="title">
+        <h1>Hand Review Widget</h1>
+        <span id="status">autosave: on</span>
+      </div>
+      <div class="btns">
+        <button class="primary" id="btnCopy">コピー（サマリ）</button>
+        <button id="btnCopyJson">コピー（JSON）</button>
+        <button id="btnImport">JSON貼り付け→復元</button>
+        <button class="danger" id="btnReset">リセット</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="row">
+        <div class="panel">
+          <h2>メタ</h2>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+            <div class="pill">日付 <b><input id="metaDate" type="date" style="background:transparent;border:0;color:var(--text);font-family:var(--mono);outline:none"></b></div>
+            <div class="pill">ゲーム <b><input id="metaGame" placeholder="例: NLH 100bb" style="background:transparent;border:0;color:var(--text);font-family:var(--mono);outline:none;width:140px"></b></div>
+            <div class="pill">相手 <b><input id="metaVillain" placeholder="例: Reg / Fish / Unknown" style="background:transparent;border:0;color:var(--text);font-family:var(--mono);outline:none;width:140px"></b></div>
+            <div class="pill">結果 <b><input id="metaResult" placeholder="例: +25bb / -$12" style="background:transparent;border:0;color:var(--text);font-family:var(--mono);outline:none;width:140px"></b></div>
+          </div>
+          <div class="hint">Notionではこの下に「議事録（考察）」ブロックを置くと超見やすい。</div>
+        </div>
+
+        <div class="panel">
+          <h2>プリフロップ（プレイヤー別）</h2>
+          <div class="table" id="players"></div>
+          <div class="hint">数値は「頻度%」想定。テキストは自由。ここは“見た目それっぽさ”優先の最小版。</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>ボード / ストリート</h2>
+
+        <div class="street" style="margin-bottom:10px;">
+          <div class="streetTag">
+            <div class="tag">
+              <div class="label">FLOP</div>
+              <div class="pot">POT <input id="potFlop" inputmode="decimal" placeholder="4.5"></div>
+            </div>
+          </div>
+          <div class="tag">
+            <div style="display:flex;flex-direction:column;gap:8px; width:100%;">
+              <div class="cards" id="flopCards"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <div class="pill">主役 <b><input id="actorFlop" placeholder="例: UTG / IP / OOP" style="background:transparent;border:0;color:var(--text);font-family:var(--mono);outline:none;width:120px"></b></div>
+                <div class="pill">メモ <b><input id="noteFlop" placeholder="例: cbet small / check range" style="background:transparent;border:0;color:var(--text);font-family:var(--mono);outline:none;width:220px"></b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="street" style="margin-bottom:10px;">
+          <div class="streetTag">
+            <div class="tag">
+              <div class="label">TURN</div>
+              <div class="pot">POT <input id="potTurn" inputmode="decimal" placeholder="7.5"></div>
+            </div>
+          </div>
+          <div class="tag">
+            <div style="display:flex;flex-direction:column;gap:8px; width:100%;">
+              <div class="cards" id="turnCards"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <div class="pill">主役 <b><input id="actorTurn" placeholder="例: BB / IP / OOP" style="background:transparent;border:0;color:var(--text);font-family:var(--mono);outline:none;width:120px"></b></div>
+                <div class="pill">メモ <b><input id="noteTurn" placeholder="例: barrel / check back" style="background:transparent;border:0;color:var(--text);font-family:var(--mono);outline:none;width:220px"></b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="street">
+          <div class="streetTag">
+            <div class="tag">
+              <div class="label">RIVER</div>
+              <div class="pot">POT <input id="potRiver" inputmode="decimal" placeholder="18.7"></div>
+            </div>
+          </div>
+          <div class="tag">
+            <div style="display:flex;flex-direction:column;gap:8px; width:100%;">
+              <div class="cards" id="riverCards"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <div class="pill">主役 <b><input id="actorRiver" placeholder="例: UTG / IP / OOP" style="background:transparent;border:0;color:var(--text);font-family:var(--mono);outline:none;width:120px"></b></div>
+                <div class="pill">メモ <b><input id="noteRiver" placeholder="例: thin value / bluff" style="background:transparent;border:0;color:var(--text);font-family:var(--mono);outline:none;width:220px"></b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="panel">
+        <h2>出力（Notionの議事録とセットで使う）</h2>
+        <textarea id="out" spellcheck="false"></textarea>
+        <div class="small">
+          ・「コピー（サマリ）」でこの内容をクリップボードに送る<br>
+          ・JSONはテンプレ販売時の「例データ」や「移行」に便利
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modalBack" id="modalBack" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modalHeader">
+        <div class="mTitle">カード選択</div>
+        <button id="btnCloseModal">閉じる</button>
+      </div>
+
+      <div class="pill" style="margin-bottom:10px;">
+        選択中：<b id="pickedPreview">--</b>
+        <span style="margin-left:auto;color:var(--muted);font-family:var(--mono);" id="pickedTarget">slot</span>
+      </div>
+
+      <div class="gridPick" id="rankGrid"></div>
+
+      <div class="suitsPick">
+        <div class="suitBtn suit-s" data-suit="s">♠</div>
+        <div class="suitBtn suit-h" data-suit="h">♥</div>
+        <div class="suitBtn suit-d" data-suit="d">♦</div>
+        <div class="suitBtn suit-c" data-suit="c">♣</div>
+        <div class="suitBtn" data-suit="x" title="未選択">—</div>
+      </div>
+
+      <div class="modalFooter">
+        <button id="btnClearCard">このスロットを空に</button>
+        <button class="primary" id="btnApplyCard">適用</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const STORAGE_KEY = "poker_review_widget_v1";
+  const POSITIONS = ["BTN","SB","BB","UTG","HJ","CO"]; // 好みで変更OK
+  const DEFAULT_ACTIONS = [
+    { name:"Fold", pct: "" },
+    { name:"Call", pct: "" },
+    { name:"Raise", pct: "" },
+    { name:"All-in", pct: "" },
+  ];
+
+  const RANKS = ["A","K","Q","J","T","9","8","7","6","5","4","3","2"];
+  const SUITS = { s:"♠", h:"♥", d:"♦", c:"♣" };
+
+  const $ = (sel) => document.querySelector(sel);
+  const playersEl = $("#players");
+
+  const state = load() ?? makeDefault();
+
+  // ---- UI: Players (preflop-like) ----
+  function renderPlayers(){
+    playersEl.innerHTML = "";
+    POSITIONS.forEach((pos, i) => {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      cell.innerHTML = `
+        <div class="head">
+          <div class="pos">${pos}</div>
+          <div class="stack">stack <input inputmode="decimal" data-k="stack" data-pos="${pos}" placeholder="100" /></div>
+        </div>
+        <div class="actions" data-pos="${pos}"></div>
+      `;
+      playersEl.appendChild(cell);
+
+      // stack
+      const stackInput = cell.querySelector('input[data-k="stack"]');
+      stackInput.value = state.players[pos].stack ?? "";
+
+      // actions
+      const actsWrap = cell.querySelector(".actions");
+      state.players[pos].actions.forEach((a, idx) => {
+        const row = document.createElement("div");
+        row.className = "act";
+        row.innerHTML = `
+          <div class="name" contenteditable="true" data-k="actName" data-pos="${pos}" data-idx="${idx}">${escapeHtml(a.name)}</div>
+          <div class="pct">
+            <input inputmode="decimal" data-k="actPct" data-pos="${pos}" data-idx="${idx}" placeholder="%" />
+            <span>%</span>
+          </div>
+        `;
+        actsWrap.appendChild(row);
+        row.querySelector('input[data-k="actPct"]').value = a.pct ?? "";
+      });
+    });
+  }
+
+  // ---- UI: Cards ----
+  function makeCardSlot(street, idx){
+    const slot = document.createElement("div");
+    const card = state.board[street][idx];
+    slot.className = "cardSlot" + (card ? "" : " empty");
+    slot.dataset.street = street;
+    slot.dataset.idx = String(idx);
+
+    const { rank, suit } = card ?? { rank:"—", suit:"x" };
+    const suitChar = SUITS[suit] ?? "—";
+    const suitClass = suit === "h" ? "suit-h" : suit === "d" ? "suit-d" : "suit-s";
+
+    slot.innerHTML = `
+      <div class="cardRank">${rank}</div>
+      <div class="cardSuit ${suitClass}">${suitChar}</div>
+    `;
+
+    slot.addEventListener("click", () => openCardModal(street, idx));
+    return slot;
+  }
+
+  function renderBoard(){
+    // flop 3
+    const flop = $("#flopCards");
+    flop.innerHTML = "";
+    for(let i=0;i<3;i++) flop.appendChild(makeCardSlot("flop", i));
+
+    // turn 1
+    const turn = $("#turnCards");
+    turn.innerHTML = "";
+    turn.appendChild(makeCardSlot("turn", 0));
+
+    // river 1
+    const river = $("#riverCards");
+    river.innerHTML = "";
+    river.appendChild(makeCardSlot("river", 0));
+  }
+
+  // ---- Meta + Street fields ----
+  const bindInput = (id, getter, setter) => {
+    const el = $(id);
+    el.value = getter() ?? "";
+    el.addEventListener("input", () => {
+      setter(el.value);
+      onChange();
+    });
+  };
+
+  function bindAll(){
+    bindInput("#metaDate", () => state.meta.date, v => state.meta.date = v);
+    bindInput("#metaGame", () => state.meta.game, v => state.meta.game = v);
+    bindInput("#metaVillain", () => state.meta.villain, v => state.meta.villain = v);
+    bindInput("#metaResult", () => state.meta.result, v => state.meta.result = v);
+
+    bindInput("#potFlop", () => state.street.flop.pot, v => state.street.flop.pot = v);
+    bindInput("#potTurn", () => state.street.turn.pot, v => state.street.turn.pot = v);
+    bindInput("#potRiver", () => state.street.river.pot, v => state.street.river.pot = v);
+
+    bindInput("#actorFlop", () => state.street.flop.actor, v => state.street.flop.actor = v);
+    bindInput("#actorTurn", () => state.street.turn.actor, v => state.street.turn.actor = v);
+    bindInput("#actorRiver", () => state.street.river.actor, v => state.street.river.actor = v);
+
+    bindInput("#noteFlop", () => state.street.flop.note, v => state.street.flop.note = v);
+    bindInput("#noteTurn", () => state.street.turn.note, v => state.street.turn.note = v);
+    bindInput("#noteRiver", () => state.street.river.note, v => state.street.river.note = v);
+  }
+
+  // stack/action listeners (event delegation)
+  playersEl.addEventListener("input", (e) => {
+    const t = e.target;
+    if(!(t instanceof HTMLElement)) return;
+
+    if(t.matches('input[data-k="stack"]')){
+      const pos = t.getAttribute("data-pos");
+      state.players[pos].stack = t.value;
+      onChange();
+    }
+    if(t.matches('input[data-k="actPct"]')){
+      const pos = t.getAttribute("data-pos");
+      const idx = Number(t.getAttribute("data-idx"));
+      state.players[pos].actions[idx].pct = t.value;
+      onChange();
+    }
+  });
+
+  // contenteditable action name
+  playersEl.addEventListener("blur", (e) => {
+    const t = e.target;
+    if(!(t instanceof HTMLElement)) return;
+    if(t.matches('[data-k="actName"]')){
+      const pos = t.getAttribute("data-pos");
+      const idx = Number(t.getAttribute("data-idx"));
+      state.players[pos].actions[idx].name = t.textContent.trim();
+      onChange();
+    }
+  }, true);
+
+  // ---- Output ----
+  function formatCard(card){
+    if(!card) return "--";
+    const suitChar = SUITS[card.suit] ?? "";
+    return `${card.rank}${suitChar}`;
+  }
+  function boardString(){
+    const f = state.board.flop.map(formatCard).join(" ");
+    const t = formatCard(state.board.turn[0]);
+    const r = formatCard(state.board.river[0]);
+    return `Flop: ${f} / Turn: ${t} / River: ${r}`;
+  }
+  function preflopString(){
+    const parts = POSITIONS.map(pos => {
+      const p = state.players[pos];
+      const stack = p.stack ? `${p.stack}` : "";
+      const acts = p.actions
+        .filter(a => (a.name && (a.pct !== "" && a.pct !== null && a.pct !== undefined)))
+        .map(a => `${a.name}:${a.pct}%`)
+        .join(", ");
+      return `${pos}${stack ? `(${stack})` : ""} [${acts || "-"}]`;
+    });
+    return parts.join(" | ");
+  }
+  function streetNotes(){
+    const s = ["flop","turn","river"].map(st => {
+      const o = state.street[st];
+      const pot = o.pot ? `pot=${o.pot}` : "";
+      const actor = o.actor ? `actor=${o.actor}` : "";
+      const note = o.note ? `note=${o.note}` : "";
+      const joined = [pot, actor, note].filter(Boolean).join(", ");
+      return `${st.toUpperCase()}: ${joined || "-"}`;
+    });
+    return s.join("\n");
+  }
+
+  function buildSummary(){
+    const meta = state.meta;
+    const header = [
+      meta.date ? `date=${meta.date}` : null,
+      meta.game ? `game=${meta.game}` : null,
+      meta.villain ? `villain=${meta.villain}` : null,
+      meta.result ? `result=${meta.result}` : null,
+    ].filter(Boolean).join(" | ");
+
+    const lines = [];
+    if(header) lines.push(header);
+    lines.push(boardString());
+    lines.push(`PREFLOP: ${preflopString()}`);
+    lines.push(streetNotes());
+    return lines.join("\n");
+  }
+
+  function renderOutput(){
+    $("#out").value = buildSummary();
+  }
+
+  // ---- Modal: Card picker ----
+  const modalBack = $("#modalBack");
+  const pickedPreview = $("#pickedPreview");
+  const pickedTarget = $("#pickedTarget");
+  const rankGrid = $("#rankGrid");
+
+  let currentTarget = { street:"flop", idx:0 };
+  let pick = { rank:null, suit:null };
+
+  function openCardModal(street, idx){
+    currentTarget = { street, idx };
+    const cur = state.board[street][idx] ?? null;
+
+    pick.rank = cur?.rank ?? null;
+    pick.suit = cur?.suit ?? null;
+
+    pickedTarget.textContent = `${street}[${idx}]`;
+    refreshPickUI();
+    modalBack.style.display = "flex";
+    modalBack.setAttribute("aria-hidden","false");
+  }
+
+  function closeModal(){
+    modalBack.style.display = "none";
+    modalBack.setAttribute("aria-hidden","true");
+  }
+
+  $("#btnCloseModal").addEventListener("click", closeModal);
+  modalBack.addEventListener("click", (e) => {
+    if(e.target === modalBack) closeModal();
+  });
+
+  function refreshPickUI(){
+    pickedPreview.textContent = pick.rank && pick.suit && SUITS[pick.suit]
+      ? `${pick.rank}${SUITS[pick.suit]}`
+      : "--";
+
+    // ranks
+    [...rankGrid.children].forEach(ch => ch.remove());
+    RANKS.forEach(r => {
+      const b = document.createElement("div");
+      b.className = "pickBtn" + (pick.rank === r ? " active" : "");
+      b.textContent = r;
+      b.addEventListener("click", () => {
+        pick.rank = r;
+        refreshPickUI();
+      });
+      rankGrid.appendChild(b);
+    });
+
+    // suits
+    document.querySelectorAll(".suitBtn").forEach(btn => {
+      const s = btn.getAttribute("data-suit");
+      btn.classList.toggle("active", pick.suit === s);
+    });
+  }
+
+  document.querySelectorAll(".suitBtn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const s = btn.getAttribute("data-suit");
+      pick.suit = s === "x" ? null : s;
+      refreshPickUI();
+    });
+  });
+
+  $("#btnClearCard").addEventListener("click", () => {
+    state.board[currentTarget.street][currentTarget.idx] = null;
+    onChange(true);
+    closeModal();
+  });
+
+  $("#btnApplyCard").addEventListener("click", () => {
+    if(!pick.rank || !pick.suit){
+      alert("ランクとスートを選んでください（または空にする）。");
+      return;
+    }
+    state.board[currentTarget.street][currentTarget.idx] = { rank: pick.rank, suit: pick.suit };
+    onChange(true);
+    closeModal();
+  });
+
+  // ---- Buttons ----
+  $("#btnCopy").addEventListener("click", async () => {
+    try{
+      await navigator.clipboard.writeText(buildSummary());
+      toast("コピーしました（サマリ）");
+    }catch{
+      toast("コピーに失敗（ブラウザ設定の可能性）");
+    }
+  });
+
+  $("#btnCopyJson").addEventListener("click", async () => {
+    try{
+      await navigator.clipboard.writeText(JSON.stringify(state, null, 2));
+      toast("コピーしました（JSON）");
+    }catch{
+      toast("コピーに失敗（ブラウザ設定の可能性）");
+    }
+  });
+
+  $("#btnImport").addEventListener("click", () => {
+    const txt = prompt("JSONを貼り付けてください");
+    if(!txt) return;
+    try{
+      const obj = JSON.parse(txt);
+      hydrate(obj);
+      save();
+      rerenderAll();
+      toast("復元しました");
+    }catch(err){
+      alert("JSONの形式が不正です");
+    }
+  });
+
+  $("#btnReset").addEventListener("click", () => {
+    if(!confirm("リセットします。よろしいですか？")) return;
+    const fresh = makeDefault();
+    hydrate(fresh);
+    save();
+    rerenderAll();
+    toast("リセットしました");
+  });
+
+  // ---- Helpers ----
+  function makeDefault(){
+    const players = {};
+    POSITIONS.forEach(pos => {
+      players[pos] = {
+        stack: "100",
+        actions: DEFAULT_ACTIONS.map(a => ({...a})),
+      };
+    });
+    return {
+      meta:{
+        date: new Date().toISOString().slice(0,10),
+        game:"NLH 100bb",
+        villain:"",
+        result:"",
+      },
+      players,
+      board:{
+        flop:[null,null,null],
+        turn:[null],
+        river:[null],
+      },
+      street:{
+        flop:{ pot:"", actor:"", note:"" },
+        turn:{ pot:"", actor:"", note:"" },
+        river:{ pot:"", actor:"", note:"" },
+      }
+    };
+  }
+
+  function hydrate(obj){
+    // できる範囲で安全に上書き
+    state.meta = obj.meta ?? state.meta;
+    state.players = obj.players ?? state.players;
+    state.board = obj.board ?? state.board;
+    state.street = obj.street ?? state.street;
+
+    // 欠けたキーを補完
+    POSITIONS.forEach(pos => {
+      if(!state.players[pos]){
+        state.players[pos] = { stack:"100", actions: DEFAULT_ACTIONS.map(a => ({...a})) };
+      }
+      if(!Array.isArray(state.players[pos].actions) || state.players[pos].actions.length === 0){
+        state.players[pos].actions = DEFAULT_ACTIONS.map(a => ({...a}));
+      }
+      // 4行固定に寄せる（好みで可変にしてもOK）
+      while(state.players[pos].actions.length < 4) state.players[pos].actions.push({ name:"", pct:"" });
+      if(state.players[pos].actions.length > 4) state.players[pos].actions = state.players[pos].actions.slice(0,4);
+    });
+
+    if(!state.board?.flop) state.board = { flop:[null,null,null], turn:[null], river:[null] };
+    if(state.board.flop.length !== 3) state.board.flop = [null,null,null];
+    if(!state.board.turn || state.board.turn.length !== 1) state.board.turn = [null];
+    if(!state.board.river || state.board.river.length !== 1) state.board.river = [null];
+
+    state.street = state.street ?? { flop:{}, turn:{}, river:{} };
+    ["flop","turn","river"].forEach(st => {
+      state.street[st] = state.street[st] ?? {};
+      state.street[st].pot = state.street[st].pot ?? "";
+      state.street[st].actor = state.street[st].actor ?? "";
+      state.street[st].note = state.street[st].note ?? "";
+    });
+  }
+
+  function save(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch{}
+  }
+  function load(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return null;
+      return JSON.parse(raw);
+    }catch{
+      return null;
+    }
+  }
+
+  function onChange(reRenderBoard=false){
+    save();
+    renderOutput();
+    if(reRenderBoard) renderBoard();
+    $("#status").textContent = "autosave: saved";
+    setTimeout(() => $("#status").textContent = "autosave: on", 600);
+  }
+
+  function rerenderAll(){
+    renderPlayers();
+    bindAll();
+    renderBoard();
+    renderOutput();
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, s => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+    }[s]));
+  }
+
+  // tiny toast
+  let toastTimer = null;
+  function toast(msg){
+    let el = document.getElementById("toast");
+    if(!el){
+      el = document.createElement("div");
+      el.id = "toast";
+      el.style.position = "fixed";
+      el.style.left = "50%";
+      el.style.bottom = "16px";
+      el.style.transform = "translateX(-50%)";
+      el.style.background = "rgba(27,32,48,.95)";
+      el.style.border = "1px solid var(--border)";
+      el.style.color = "var(--text)";
+      el.style.padding = "10px 12px";
+      el.style.borderRadius = "999px";
+      el.style.fontFamily = "var(--mono)";
+      el.style.fontSize = "12px";
+      el.style.boxShadow = "var(--shadow)";
+      el.style.zIndex = "99999";
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.style.display = "none"; }, 1200);
+  }
+
+  // init modal rank grid once (rendered via refreshPickUI)
+  // init
+  hydrate(state);
+  renderPlayers();
+  bindAll();
+  renderBoard();
+  renderOutput();
+
+})();
+</script>
+</body>
+</html>
